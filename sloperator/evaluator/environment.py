@@ -1,13 +1,28 @@
 from dataclasses import dataclass
+from enum import Enum, auto
 
 from sloperator.errors import SlopRuntimeError
 from sloperator.evaluator.values import Value
 
 
+class BindingKind(Enum):
+    MUTABLE = auto()
+    LOADBEARING = auto()
+    IMMUTABLE = auto()
+
+
 @dataclass
 class Binding:
     value: Value
-    mutable: bool
+    kind: BindingKind
+
+    @property
+    def mutable(self) -> bool:
+        return self.kind is BindingKind.MUTABLE
+
+    @property
+    def immutable_label(self) -> str:
+        return "loadbearing" if self.kind is BindingKind.LOADBEARING else "immutable binding"
 
 
 class Environment:
@@ -15,10 +30,10 @@ class Environment:
         self.bindings: dict[str, Binding] = {}
         self.parent = parent
 
-    def declare(self, name: str, value: Value, mutable: bool, line: int) -> None:
+    def declare(self, name: str, value: Value, kind: BindingKind, line: int) -> None:
         if name in self.bindings:
             raise SlopRuntimeError(line, f"'{name}' is already declared in this scope")
-        self.bindings[name] = Binding(value, mutable)
+        self.bindings[name] = Binding(value, kind)
 
     def get(self, name: str, line: int) -> Value:
         return self.lookup(name, line).value
@@ -26,7 +41,7 @@ class Environment:
     def assign(self, name: str, value: Value, line: int) -> None:
         binding = self.lookup(name, line)
         if not binding.mutable:
-            raise SlopRuntimeError(line, f"cannot assign to immutable binding '{name}'")
+            raise SlopRuntimeError(line, f"cannot assign to {binding.immutable_label} '{name}'")
         binding.value = value
 
     def lookup(self, name: str, line: int) -> Binding:

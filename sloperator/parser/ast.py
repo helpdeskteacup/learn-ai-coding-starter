@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from sloperator.lexer.tokens import Token
+from sloperator.lexer.tokens import Token, TokenType
 
 
 @dataclass(frozen=True)
@@ -95,7 +95,11 @@ class Block(Stmt):
 class VarDecl(Stmt):
     name: Token
     initializer: Expr
-    mutable: bool
+    keyword: Token
+
+    @property
+    def mutable(self) -> bool:
+        return self.keyword.type is TokenType.SLOP
 
 
 @dataclass(frozen=True)

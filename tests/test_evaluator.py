@@ -60,6 +60,17 @@ def test_logical_operands_must_be_booleans():
     )
 
 
+def test_loadbearing_is_readable_and_scoped_like_slop():
+    source = """loadbearing MAX = 3✨
+slop count = 0✨
+ralph count < MAX {
+    slop MAX = count✨
+    count = count + 1✨
+}
+hallucinate(MAX)✨"""
+    assert run(source) == "3\n"
+
+
 def test_assignment_walks_up_the_scope_chain():
     source = """slop x = 1✨
 {
@@ -145,6 +156,17 @@ hallucinate(f())✨
 hallucinate(f)✨
 hallucinate(hallucinate)✨"""
     assert run(source) == "0\n-42\nstr\n✅\n❌\nnil\n<clanker f>\n<clanker hallucinate>\n"
+
+
+def test_hallucinate_accepts_any_number_of_arguments():
+    source = """clanker nothing() { }
+hallucinate(1, “two”, ✅)✨
+hallucinate(❌, nothing(), nothing)✨"""
+    assert run(source) == "1 two ✅\n❌ nil <clanker nothing>\n"
+
+
+def test_hallucinate_with_no_arguments_prints_a_blank_line():
+    assert run("hallucinate()✨") == "\n"
 
 
 def test_variation_selector_after_emoji_is_accepted():

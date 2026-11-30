@@ -3,3 +3,6 @@
 .pytest_cache/
 __pycache__/
 .out
+logs/
+node_modules/
+.opencode/

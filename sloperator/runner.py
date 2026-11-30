@@ -7,6 +7,7 @@ from sloperator.errors import SlopError
 from sloperator.evaluator import Interpreter
 from sloperator.lexer import tokenize
 from sloperator.parser import parse
+from sloperator.parser.ast import Program
 
 PYTHON_RECURSION_LIMIT = 20_000
 
@@ -18,12 +19,28 @@ class RunResult:
     exit_code: int
 
 
-def run_program(source: str, out: TextIO) -> SlopError | None:
+def _parse_source(source: str) -> Program:
+    return parse(tokenize(source))
+
+
+def _ensure_recursion_limit() -> None:
     if sys.getrecursionlimit() < PYTHON_RECURSION_LIMIT:
         sys.setrecursionlimit(PYTHON_RECURSION_LIMIT)
+
+
+def check_program(source: str) -> SlopError | None:
+    _ensure_recursion_limit()
     try:
-        tokens = tokenize(source)
-        program = parse(tokens)
+        _parse_source(source)
+    except SlopError as error:
+        return error
+    return None
+
+
+def run_program(source: str, out: TextIO) -> SlopError | None:
+    _ensure_recursion_limit()
+    try:
+        program = _parse_source(source)
         Interpreter(out).run(program)
     except SlopError as error:
         return error
