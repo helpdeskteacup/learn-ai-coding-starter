@@ -13,6 +13,8 @@ A tree-walking interpreter for SlopLang, written in Python.
 
 ## Validation
 
+After any code change, run the formatter (`uv run ruff format`) before doing anything else.
+
 Run all four from the project root before finishing a change:
 
 1. `uv run pytest`
