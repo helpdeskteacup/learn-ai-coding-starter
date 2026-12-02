@@ -26,3 +26,11 @@ def test_equality_output():
         stderr="",
         exit_code=0,
     )
+
+
+def test_short_circuit_output():
+    assert run_example("short-circuit") == RunResult(
+        stdout="❌\n✅\n",
+        stderr="",
+        exit_code=0,
+    )
