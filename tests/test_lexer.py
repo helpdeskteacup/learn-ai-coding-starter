@@ -43,6 +43,28 @@ def test_number_literal_is_an_int():
     assert tokenize("9001")[0] == Token(TokenType.NUMBER, "9001", 9001, 1)
 
 
+def test_identifier_may_contain_digits_after_the_first_character():
+    tokens = tokenize("score2 add2 a1 _2")
+
+    assert [(token.type, token.lexeme) for token in tokens] == [
+        (TokenType.IDENTIFIER, "score2"),
+        (TokenType.IDENTIFIER, "add2"),
+        (TokenType.IDENTIFIER, "a1"),
+        (TokenType.IDENTIFIER, "_2"),
+        (TokenType.EOF, ""),
+    ]
+
+
+def test_identifier_cannot_start_with_a_digit():
+    tokens = tokenize("2score")
+
+    assert [(token.type, token.lexeme, token.literal) for token in tokens] == [
+        (TokenType.NUMBER, "2", 2),
+        (TokenType.IDENTIFIER, "score", None),
+        (TokenType.EOF, "", None),
+    ]
+
+
 def test_hallucinate_is_an_identifier_not_a_keyword():
     assert tokenize("hallucinate")[0].type is TokenType.IDENTIFIER
 
